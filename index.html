@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>john pork's library</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night: '#0b1220',
+                        ocean: '#0d1b2a',
+                        sky: '#1b263b',
+                        ice: '#415a77',
+                        mist: '#778da9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body, a, [role=button], button, [type=button]:not(:disabled){
+            cursor: none;
+        }
+        #jelly-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 16px;
+            height: 16px;
+            background-color: #6c6bc2;
+            border-radius: 50%;
+            transform-origin: 50% 50%;
+            transform: translate(-50%, -50%);
+            will-change: width, height, transform, border;
+            z-index: 99999;
+            pointer-events: none;
+        }
+    </style>
+    <link rel="icon" href="johnpork.jpg" />
+</head>
+<body class="bg-night text-gray-200 min-h-screen">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-ocean/80 backdrop-blur border-b border-sky">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img class="w-8 h-8" src="johnpork.jpg" alt="logo" />
+                <span class="text-xl font-semibold text-white">John Pork's Library</span>
+            </div>
+
+            <nav class="ml-6 flex-1 flex items-center gap-2 text-sm">
+                <button data-route="home" class="nav-link px-3 py-2 rounded hover:bg-sky/40">Home</button>
+                <button data-route="search" class="nav-link px-3 py-2 rounded hover:bg-sky/40">Search</button>
+                <button data-route="borrowed" class="nav-link user-only px-3 py-2 rounded hover:bg-sky/40">Borrowed Books</button>
+                <button data-route="admin" class="nav-link admin-only hidden px-3 py-2 rounded hover:bg-sky/40">Admin</button>
+            </nav>
+
+            <!-- User/Admin Switch -->
+            <div class="flex items-center gap-2">
+                <input id="usernameInput" class="bg-sky/20 border border-ice/40 rounded px-2 py-1 text-sm placeholder-mist" placeholder="Your name" />
+                <label class="inline-flex items-center cursor-pointer select-none">
+                    <input type="checkbox" id="modeSwitch" class="sr-only">
+                    <span class="px-2 py-1 text-xs rounded-l bg-sky/40">User</span>
+                    <span class="w-10 h-7 flex items-center bg-sky/60 rounded-r relative">
+                        <span class="dot w-5 h-5 bg-white rounded absolute left-1 transition-all"></span>
+                    </span>
+                </label>
+                <span id="modeLabel" class="text-xs text-mist">Mode: User</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+        <!-- Home -->
+        <section id="route-home" class="route">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Discover</h2>           
+            <div id="homeCarousels" class="space-y-8"></div>
+            <img src="67.gif" width="300" height="300"/>
+        </section>
+
+        <!-- Search -->
+        <section id="route-search" class="route hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Search</h2>
+            <img src="are-you-sure-omniman.gif" width="300" height="300"/>
+
+            <div class="bg-ocean/60 border border-sky rounded p-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <input id="searchInput" class="flex-1 bg-sky/20 border border-ice/40 rounded px-3 py-2" placeholder="Search books, titles, subjects, ISBN..." />
+                    <button id="searchBtn" class="bg-ice hover:bg-mist text-night font-medium px-4 py-2 rounded hover:ring-2 ring-amber-300">Search</button>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-sm">
+                    <button data-tab="books" class="search-tab px-3 py-1 rounded bg-sky/50">Books</button>
+                    <button data-tab="authors" class="search-tab px-3 py-1 rounded hover:bg-sky/30">Authors</button>
+                    <button data-tab="inside" class="search-tab px-3 py-1 rounded hover:bg-sky/30">Inside</button>
+                </div>
+                <div id="searchResults" class="mt-6 grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"></div>
+            </div>
+        </section>
+
+        <!-- Borrowed (User) -->
+        <section id="route-borrowed" class="route hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Your Borrowed Books</h2>
+            <div id="borrowedList" class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+        </section>
+
+        <!-- Admin -->
+        <section id="route-admin" class="route hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Admin Dashboard</h2>
+            <div class="bg-ocean/60 border border-sky rounded p-4 space-y-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <input id="adminAvailabilityInput" class="flex-1 bg-sky/20 border border-ice/40 rounded px-3 py-2" placeholder="Search by title or ISBN for availability" />
+                    <button id="adminAvailabilityBtn" class="bg-ice hover:bg-mist text-night font-medium px-4 py-2 rounded hover:ring-2 ring-cyan-300">Check</button>
+                    <div id="adminAvailabilityResult" class="text-sm self-center"></div>
+                </div>
+                <div class="relative overflow-x-auto">
+                    <img src="johnpork.jpg"/>
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-sky/40">
+                            <tr>
+                                <th class="text-left px-3 py-2">Borrower</th>
+                                <th class="text-left px-3 py-2">Title</th>
+                                <th class="text-left px-3 py-2">ISBN</th>
+                                <th class="text-left px-3 py-2">Borrowed</th>
+                                <th class="text-left px-3 py-2">Due</th>
+                                <th class="text-left px-3 py-2">Status</th>
+                                <th class="text-left px-3 py-2">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-sky"></tbody>
+                    </table>
+                </div>
+            </div>
+            <h2 class="text-2xl font-semibold mb-4 text-white">Chat did i cook?</h2>
+        </section>
+    </main>
+
+
+
+    <footer class="border-t border-sky/60 bg-ocean/80 text-center text-xs text-mist py-4">
+        very W free API, with a lot of features.
+        Data from <a href="https://openlibrary.org/developers/api" target="_blank" rel="noreferrer" class="text-amber-300 hover:text-amber-200 underline">Open Library API</a>.
+        Covers via <a href="https://openlibrary.org/dev/docs/api/covers" target="_blank" rel="noreferrer" class="text-amber-300 hover:text-amber-200 underline">Covers API</a>.
+    </footer>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="fixed inset-0 hidden items-center justify-center z-50 flex">
+        <div class="absolute inset-0 bg-black/70" data-modal-close></div>
+        <div class="relative bg-ocean border border-sky rounded-lg max-w-3xl w-[92vw] p-4 md:p-6">
+            <button class="absolute top-2 right-2 text-mist hover:text-white" data-modal-close>&times;</button>
+            <div id="modalContent" class="flex flex-col md:flex-row gap-4"></div>
+        </div>
+    </div>
+    <!-- Jelly cursor -->
+    <div id="jelly-cursor"></div>
+
+    <!-- GSAP for cursor and hover animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+
